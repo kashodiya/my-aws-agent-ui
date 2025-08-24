@@ -1,0 +1,33 @@
+
+
+
+# Example MCP Agent configuration file
+# Copy this file to mcp_agent.config.yaml and customize as needed
+
+name: "aws_mcp_agent"
+log_level: "debug"
+
+servers:
+  awslabs.aws-api-mcp-server:
+    command: "uvx"
+    args: ["awslabs.aws-api-mcp-server"]
+    env: {}
+
+agents:
+  aws_agent:
+    instruction: |
+      You are an AWS expert assistant with access to AWS APIs through the AWS MCP server.
+      You can help users with:
+      - AWS service information and documentation
+      - AWS CLI commands and operations
+      - Infrastructure management
+      - Best practices and recommendations
+      - Troubleshooting AWS issues
+      
+      Always provide helpful, accurate information and use the available AWS tools when needed.
+    server_names:
+      - "awslabs.aws-api-mcp-server"
+    connection_persistence: false
+
+
+
