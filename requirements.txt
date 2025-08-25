@@ -1,4 +1,3 @@
-
 # Core framework dependencies
 mcp-agent>=0.1.13
 streamlit>=1.48.0
@@ -9,9 +8,7 @@ awslabs.aws-api-mcp-server>=0.2.8
 
 # Additional dependencies
 instructor>=1.10.0
-asyncio-compat
 pydantic>=2.10.0
 pyyaml>=6.0.0
 requests>=2.31.0
 python-dotenv>=1.0.0
-

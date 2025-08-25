@@ -1,22 +1,27 @@
 
 import asyncio
-from typing import Any, Dict, List, Optional, Type, TypeVar, Union
+from typing import Any, Dict, List, Optional, Type, TypeVar
 from dataclasses import dataclass
 import litellm
 from mcp_agent.workflows.llm.augmented_llm import AugmentedLLM, RequestParams
 from mcp_agent.agents.agent import Agent
-from mcp_agent.workflows.llm.augmented_llm import Message
 from pydantic import BaseModel
 import instructor
 
 T = TypeVar("T", bound=BaseModel)
 
 @dataclass
+class SimpleMessage:
+    """Simple message class to avoid Union instantiation issues"""
+    role: str
+    content: str
+
+@dataclass
 class LiteLLMConfig:
     """Configuration for LiteLLM"""
-    base_url: str = "http://ec2-98-86-51-242.compute-1.amazonaws.com:7177"
-    api_key: str = "sk-123123123"
-    default_model: str = "claude-3-5-sonnet-20241022"
+    base_url: str
+    api_key: str
+    default_model: str
 
 class LiteLLMAugmentedLLM(AugmentedLLM):
     """LiteLLM-based implementation of AugmentedLLM for mcp-agent"""
@@ -34,9 +39,9 @@ class LiteLLMAugmentedLLM(AugmentedLLM):
     
     async def generate(
         self,
-        message: Union[str, List[Message]],
+        message,
         request_params: Optional[RequestParams] = None,
-    ) -> List[Message]:
+    ) -> List[SimpleMessage]:
         """Generate response using LiteLLM"""
         
         # Set default parameters
@@ -100,7 +105,7 @@ class LiteLLMAugmentedLLM(AugmentedLLM):
             result_messages = []
             
             # Add the assistant's response
-            result_messages.append(Message(
+            result_messages.append(SimpleMessage(
                 role="assistant",
                 content=response_message.content or ""
             ))
@@ -116,13 +121,13 @@ class LiteLLMAugmentedLLM(AugmentedLLM):
                         )
                         
                         # Add tool result to messages
-                        result_messages.append(Message(
+                        result_messages.append(SimpleMessage(
                             role="tool",
                             content=str(tool_result)
                         ))
                         
                     except Exception as e:
-                        result_messages.append(Message(
+                        result_messages.append(SimpleMessage(
                             role="tool",
                             content=f"Error executing tool {tool_call.function.name}: {str(e)}"
                         ))
@@ -144,7 +149,7 @@ class LiteLLMAugmentedLLM(AugmentedLLM):
                     follow_up_response = await asyncio.to_thread(litellm.completion, **follow_up_args)
                     final_message = follow_up_response.choices[0].message
                     
-                    result_messages = [Message(
+                    result_messages = [SimpleMessage(
                         role="assistant",
                         content=final_message.content or ""
                     )]
@@ -153,11 +158,11 @@ class LiteLLMAugmentedLLM(AugmentedLLM):
             
         except Exception as e:
             print(f"Error in LiteLLM generation: {e}")
-            return [Message(role="assistant", content=f"Error: {str(e)}")]
+            return [SimpleMessage(role="assistant", content=f"Error: {str(e)}")]
     
     async def generate_str(
         self,
-        message: Union[str, List[Message]],
+        message,
         request_params: Optional[RequestParams] = None,
     ) -> str:
         """Generate string response"""
@@ -166,7 +171,7 @@ class LiteLLMAugmentedLLM(AugmentedLLM):
     
     async def generate_structured(
         self,
-        message: Union[str, List[Message]],
+        message,
         response_model: Type[T],
         request_params: Optional[RequestParams] = None,
     ) -> T:

@@ -173,6 +173,21 @@ def call_litellm_api(message: str, conversation_history: List[Dict]) -> str:
     print(f"[DEBUG] call_litellm_api() called with message: {message[:100]}...")
     print(f"[DEBUG] Conversation history length: {len(conversation_history)}")
     
+    # Get configuration from environment variables
+    base_url = os.getenv("LITELLM_BASE_URL")
+    api_key = os.getenv("LITELLM_API_KEY")
+    model_name = os.getenv("LITELLM_MODEL")
+    
+    # Validate required configuration
+    if not base_url:
+        return "❌ Configuration Error: LITELLM_BASE_URL not set in environment variables. Please check your .env file."
+    if not api_key:
+        return "❌ Configuration Error: LITELLM_API_KEY not set in environment variables. Please check your .env file."
+    if not model_name:
+        return "❌ Configuration Error: LITELLM_MODEL not set in environment variables. Please check your .env file."
+    
+    api_url = base_url + "/v1/chat/completions"
+    
     # Prepare messages
     messages = []
     print("[DEBUG] Preparing messages for API call")
@@ -238,12 +253,6 @@ Always provide helpful, accurate information about AWS services and operations."
             }
         }
     ]
-    
-    # Get configuration from environment variables
-    base_url = os.getenv("LITELLM_BASE_URL", "http://localhost:7177")
-    api_url = base_url + "/v1/chat/completions"
-    api_key = os.getenv("LITELLM_API_KEY", "your-api-key")
-    model_name = os.getenv("LITELLM_MODEL", "your-model-name")
     
     print(f"[DEBUG] API URL: {api_url}")
     print(f"[DEBUG] Model: {model_name}")
@@ -455,10 +464,24 @@ def main():
     # Sidebar with configuration info
     with st.sidebar:
         st.header("🤖 Agent Configuration")
-        st.success("✅ LiteLLM Connected")
-        model_display = os.getenv("LITELLM_MODEL", "Configure in .env file")
-        st.info(f"**Model**: {model_display}")
-        st.info("**Server**: LiteLLM Proxy")
+        
+        # Check configuration status
+        base_url = os.getenv("LITELLM_BASE_URL")
+        api_key = os.getenv("LITELLM_API_KEY")
+        model_name = os.getenv("LITELLM_MODEL")
+        
+        if base_url and api_key and model_name:
+            st.success("✅ LiteLLM Connected")
+            st.info(f"**Model**: {model_name}")
+            st.info(f"**Server**: {base_url}")
+        else:
+            st.error("❌ Configuration Missing")
+            st.warning("Please configure your .env file with:")
+            st.code("""
+LITELLM_BASE_URL=your_server_url
+LITELLM_API_KEY=your_api_key
+LITELLM_MODEL=your_model_name
+""")
         
         st.header("🛠️ Available AWS Tools")
         tools = simulate_aws_tools()
