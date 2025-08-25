@@ -7,6 +7,10 @@ import requests
 import json
 import os
 from typing import Dict, List
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 
 def simulate_aws_tools() -> List[Dict]:

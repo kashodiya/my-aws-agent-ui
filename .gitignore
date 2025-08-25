@@ -1,6 +1,8 @@
 
 # Secrets and configuration files
 mcp_agent.secrets.yaml
+mcp_agent.config.yaml
+models.json
 config.yaml
 .env
 *.env
